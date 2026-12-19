@@ -1,0 +1,26 @@
+{
+  "threadId": "thread-0001",
+  "runId": "run-0001",
+  "state": {},
+  "context": [
+    {"description": "OpenBot person instructions", "value": "Keep answers short."}
+  ],
+  "forwardedProps": {},
+  "tools": [
+    {
+      "name": "computer_run_command",
+      "description": "Run a shell command on this Bot's computer.",
+      "parameters": {
+        "type": "object",
+        "properties": {"command": {"type": "string"}},
+        "required": ["command"]
+      }
+    }
+  ],
+  "messages": [
+    {"id": "standing-role:bot-echo", "role": "system", "content": "You are Echo, a Bot in this workspace. ROLE-MARKER-7"},
+    {"id": "rules-0001", "role": "user", "content": "<openbot_working_rules>Say a line on progress during long jobs. RULES-MARKER-3</openbot_working_rules>"},
+    {"id": "bot-answer:engineer:run-0009", "role": "user", "content": "PR #12 passed its checks. ANSWER-MARKER-5"},
+    {"id": "user-0001", "role": "user", "content": "PROMPT-PLACEHOLDER\n<your_tools>computer_run_command</your_tools>"}
+  ]
+}
