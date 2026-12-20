@@ -4,6 +4,9 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- Docs no longer suggest connecting OpenBot to `MODEL=test`. The fake model calls every OpenBot tool at once, including ones that ask for secrets or change settings. `docs/openbot-setup.md` now warns against it, and adds `curl` checks that need no model.
+
 ## [0.1.0] - 2026-12-20 (M1: Echo Bot)
 
 ### Added

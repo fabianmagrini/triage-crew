@@ -8,16 +8,21 @@
 
 **State**
 - M1 is built: service, Bot Key auth, `/capabilities`, Echo Bot with `server_info`, `DEBUG_RUNS`. `make check` was green (54 passed, 1 live test skipped).
-- Git: `git init` done on `main`. **No commits yet** (the person hasn't asked for one). Everything is untracked.
-- No remote, so CI (`.github/workflows/ci.yml`) has never run.
+- Git: initial commit `11dff70` on `main`, pushed to `origin` (github.com/fabianmagrini/triage-crew), tracking `origin/main`. CI passed on that push.
+- The project folder was moved after `.venv` was created, which broke its script shebangs (`make check` couldn't start mypy). Fixed by `rm -rf .venv && make install`. Do the same after any future move.
 - Environment: `uv` 0.14.0 is installed via Homebrew (`/opt/homebrew/bin/uv`). `make install` and `make check` pass with it, and the format hook works.
-- No `.env` exists yet. The person creates it from `.env.example`.
+- `.env` exists (`BOT_KEY` set, `DEBUG_RUNS=true`). Agents can't read it: a deny rule blocks that.
+- **First OpenBot contact (2026-12-20), with `MODEL=test`:** Echo was created in OpenBot and the key check passed. The fake model called all 30 OpenBot tools plus `server_info` in one turn, and OpenBot showed an error (text not yet reported). Replayed offline, our service returns 200 for both runs with no error events. The docs no longer recommend `MODEL=test` with OpenBot. The person should check Echo's settings and apps didn't change (the fake model called `openbot-settings__*`).
+- Facts from that run's `DEBUG_RUNS` line, to go into an ADR after the real-model run:
+  - message ids: `standing-role:<bot id>` (system); working rules arrive as a **user** message `openbot:working-rules:<first message id>`, 22.9k chars; no `granted-tools:` message.
+  - 30 tools, no `message_bot`.
+  - `context`: one entry, "OpenBot person".
+  - `forwardedProps`: includes `openbotHeldTools` (not in OpenBot's docs) and `openbotRun`. The tool round trip worked without returning `openbotRun`.
 
 **Next actions, in order**
-1. **Person:** create `.env`, run `make run`, connect Echo in OpenBot, and work through the M1 checklist below ([openbot-setup.md](openbot-setup.md) §2–4).
+1. **Person:** report the OpenBot error text. Set a real `MODEL` and its key, restart `make run`, open a **new** Echo chat, and work through the M1 checklist below ([openbot-setup.md](openbot-setup.md) §2–4). Paste the `run bot=echo` lines.
 2. **Agent:** record what the person reports. Tick the checklist, write an ADR for anything OpenBot sent that the spec didn't expect, and fix any bugs with regression tests.
-3. **Agent (on request):** make the initial commit.
-4. Then start **M2** (Engineer alone) with the `milestone` skill. Answer spec §12 open questions 2 and 3 first (where the Engineer's computer runs, and which test repo with four smoke-test PRs).
+3. Then start **M2** (Engineer alone) with the `milestone` skill. Answer spec §12 open questions 2 and 3 first (where the Engineer's computer runs, and which test repo with four smoke-test PRs).
 
 **Open questions for the person:** spec §12 Q2–Q5 (Engineer computer location, test repo, whether the PM waits, which model). A license (README says "Not chosen yet").
 

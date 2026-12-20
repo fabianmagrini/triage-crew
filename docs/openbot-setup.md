@@ -16,10 +16,20 @@ Either:
 make install                 # creates .venv from uv.lock
 cp .env.example .env         # then edit .env:
 #   BOT_KEY=$(openssl rand -hex 32)
-#   MODEL=anthropic:claude-opus-5-5 and ANTHROPIC_API_KEY=...   (or MODEL=test, no key, to check wiring only)
+#   MODEL=anthropic:claude-opus-5-5 and ANTHROPIC_API_KEY=...   (not MODEL=test: see the warning below)
 #   DEBUG_RUNS=true            (recommended for M1)
 make run
 curl localhost:8000/health   # {"ok":true,...,"bots":["/echo"]}
+```
+
+> **Don't connect OpenBot to `MODEL=test`.** Pydantic AI's fake model calls *every* tool it is offered, all in one turn, with made-up arguments. In OpenBot that means about 30 real tools at once, including `computer_request_secret`, `computer_request_sign_in`, `report_refusal` and `openbot-settings__update_bot_apps`. It also fills the conversation with junk tool results, and OpenBot may show an error. Use `MODEL=test` only for offline tests and the `curl` checks below. Connect OpenBot only with a real model. (Found in M1 on 2026-12-20.)
+
+Check the service from a terminal before involving OpenBot (no model call is made):
+
+```sh
+curl localhost:8000/health                                        # open
+curl -H "Authorization: Bearer <BOT_KEY>" localhost:8000/echo/capabilities   # {"custom":{"openbot.contextWindow":…}}
+curl -i localhost:8000/echo/capabilities                          # 401: the key check works
 ```
 
 OpenBot Desktop can reach `http://localhost:8000`. OpenBot running in a browser or on a cluster can't reach your laptop. Deploy first (M7), or run OpenBot locally.
@@ -56,4 +66,4 @@ Tick the M1 checklist in [roadmap.md](roadmap.md). Write down anything unexpecte
 | 401 in the service log | The Key field doesn't match `BOT_KEY` |
 | The reply doesn't start with "Echo here." | The model ignored instructions (try again or use a stronger model), or the request didn't carry them. Check the log |
 | Startup error `Cannot build Bot 'echo'` | The provider key for `MODEL` is missing in `.env` |
-| `MODEL=test` replies look odd | Expected: Pydantic AI's fake model calls every tool and returns canned text. Use it only to check wiring |
+| An error in OpenBot, with dozens of tool calls in one turn | The service is running `MODEL=test`, whose fake model calls every tool OpenBot offers. Set a real model, restart, and start a **new** chat (the old one keeps the junk tool results). Check that the Bot's settings and apps didn't change |

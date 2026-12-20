@@ -34,7 +34,7 @@ curl localhost:8000/health
 
 Then connect it in OpenBot: **Bots → New Bot → Pydantic AI**, address `http://localhost:8000/echo`, Key = your `BOT_KEY`. Step-by-step instructions and the M1 checks: [docs/openbot-setup.md](docs/openbot-setup.md).
 
-To check the wiring without a model key, set `MODEL=test` (Pydantic AI's built-in fake model).
+`MODEL=test` (Pydantic AI's fake model) needs no key, but use it only for offline tests and `curl` checks. Don't connect OpenBot to it: it calls every tool OpenBot offers at once, with made-up arguments.
 
 ## Endpoints
 
